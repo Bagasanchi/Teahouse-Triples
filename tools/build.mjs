@@ -1,0 +1,20 @@
+// Assemble a game's archive folder and zip: node tools/build.mjs <game>
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const name = process.argv[2]; const root = path.resolve('.'); const src = path.join(root, 'games', name);
+const meta = JSON.parse(fs.readFileSync(path.join(src, 'meta.json'), 'utf8'));
+const out = path.join(root, 'dist', name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'sfx'), { recursive: true });
+let html = fs.readFileSync(path.join(root, 'core/index.template.html'), 'utf8').replace('__TITLE__', meta.title).replace('__BG__', meta.bg || '#000');
+html = html.replace('__SCRIPTS__', meta.scripts.map((s) => `<script src="${s}"></script>`).join('\n'));
+fs.writeFileSync(path.join(out, 'index.html'), html);
+fs.copyFileSync(path.join(root, 'core/playgama-bridge.js'), path.join(out, 'playgama-bridge.js'));
+fs.copyFileSync(path.join(root, 'core/core.js'), path.join(out, 'core.js'));
+for (const s of meta.scripts) fs.copyFileSync(path.join(src, s), path.join(out, s));
+fs.copyFileSync(path.join(src, 'playgama-bridge-config.json'), path.join(out, 'playgama-bridge-config.json'));
+for (const s of meta.sfx) fs.copyFileSync(path.join(root, 'assets/sfx', s + '.mp3'), path.join(out, 'sfx', s + '.mp3'));
+fs.copyFileSync(path.join(root, 'out', 'music-' + name + '.mp3'), path.join(out, 'music.mp3'));
+const fontFile = meta.font.file; fs.copyFileSync(path.join(root, 'node_modules', fontFile), path.join(out, 'font.woff2'));
+for (const extra of meta.extra || []) fs.copyFileSync(path.join(src, extra), path.join(out, extra));
+fs.writeFileSync(path.join(out, 'CREDITS.txt'), `${meta.title}\n\nGame code, art and music: made for this game.\nMusic: composed for this game and rendered with the GeneralUser GS sound bank by S. Christian Collins (licence allows use in commercial music).\nSound effects: SFX Kit by Wyzowl, CC0 1.0 (public domain).\nFont: ${meta.font.name}, SIL Open Font License 1.1.\n${meta.credits || ''}`);
+const zip = path.join(root, 'builds', `${name}-${meta.version}.zip`); fs.rmSync(zip, { force: true });
+execFileSync('zip', ['-qr', '-X', zip, '.'], { cwd: out });
+const size = fs.statSync(zip).size; console.log('built', zip, (size / 1024).toFixed(0) + ' KB');

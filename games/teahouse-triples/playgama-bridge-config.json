@@ -1,0 +1,7 @@
+{
+  "advertisement": {
+    "interstitial": { "placements": [ { "id": "level_complete" }, { "id": "retry" }, { "id": "restart" }, { "id": "menu" } ] },
+    "rewarded": { "placements": [ { "id": "revive" }, { "id": "booster_undo" }, { "id": "booster_shuffle" }, { "id": "booster_back3" } ] }
+  },
+  "device": { "useBuiltInOrientationPopup": false }
+}

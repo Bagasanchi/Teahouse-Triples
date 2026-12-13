@@ -1,0 +1,6 @@
+Teahouse Triples
+
+Game code, art and music: made for this game.
+Music: composed for this game and rendered with the GeneralUser GS sound bank by S. Christian Collins (licence allows use in commercial music).
+Sound effects: SFX Kit by Wyzowl, CC0 1.0 (public domain).
+Font: Baloo 2 (Ek Type), SIL Open Font License 1.1.
